@@ -1,0 +1,2905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>原子习惯驾驶舱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* iOS 系统色：浅色 */
+  --bg: #f2f2f7;          /* iOS groupedBackground */
+  --bg-elev: #ffffff;      /* 卡片白 */
+  --bg-soft: #f9f9fb;      /* 比背景更柔 */
+  --bg-hover: #ebebf0;
+
+  --sep: rgba(60, 60, 67, 0.08);     /* 分隔线 */
+  --sep-strong: rgba(60, 60, 67, 0.14);
+
+  --label: #000000;                   /* primary */
+  --label-2: rgba(60, 60, 67, 0.85);  /* secondary */
+  --label-3: rgba(60, 60, 67, 0.6);   /* tertiary */
+  --label-4: rgba(60, 60, 67, 0.3);   /* quaternary */
+
+  /* iOS 系统强调色 */
+  --blue: #007aff;          /* systemBlue */
+  --blue-soft: #e8f1ff;
+  --green: #34c759;         /* systemGreen */
+  --green-soft: #e6f7eb;
+  --mint: #00c7be;          /* systemMint */
+  --mint-soft: #dcf6f5;
+  --orange: #ff9500;        /* systemOrange */
+  --orange-soft: #fff1dc;
+  --red: #ff3b30;           /* systemRed */
+  --red-soft: #ffe5e3;
+  --yellow: #ffcc00;
+  --yellow-soft: #fff6cc;
+  --purple: #af52de;
+  --purple-soft: #f3e6fa;
+  --pink: #ff2d55;
+  --indigo: #5856d6;
+  --indigo-soft: #e7e6fa;
+  --teal: #30b0c7;
+  --teal-soft: #daeef3;
+
+  /* 字体 */
+  --sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  --serif: 'Noto Serif SC', 'Songti SC', serif;
+  --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  background: var(--bg);
+  color: var(--label);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.003em;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+}
+
+/* ============ 侧边栏 ============ */
+.sidebar {
+  background: var(--bg-elev);
+  border-right: 1px solid var(--sep);
+  padding: 20px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.brand {
+  padding: 4px 8px 18px;
+  border-bottom: 1px solid var(--sep);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-logo {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--blue), var(--indigo));
+  display: grid;
+  place-items: center;
+  color: white;
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.brand-name {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.brand-ver {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--label-3);
+  margin-top: 1px;
+}
+
+.nav-group { display: flex; flex-direction: column; gap: 2px; }
+.nav-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--label-3);
+  padding: 0 10px 8px;
+  letter-spacing: 0.02em;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--label-2);
+  cursor: pointer;
+  transition: background 0.15s;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.nav-item:hover { background: var(--bg-hover); }
+.nav-item.active {
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 600;
+}
+.nav-item .ico {
+  width: 18px; height: 18px;
+  flex-shrink: 0;
+}
+.nav-item.active .ico { color: var(--blue); }
+.nav-item .badge {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: var(--bg-hover);
+  color: var(--label-3);
+  font-weight: 600;
+}
+.nav-item.active .badge { background: var(--blue); color: white; }
+.nav-item .badge.warn { background: var(--orange-soft); color: var(--orange); }
+
+.side-health {
+  margin-top: auto;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--green-soft), var(--mint-soft));
+  border-radius: var(--radius);
+  border: 1px solid rgba(52, 199, 89, 0.15);
+}
+.side-health-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.side-health-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.side-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  position: relative;
+}
+.side-dot::after {
+  content: '';
+  position: absolute; inset: -3px;
+  border-radius: 50%;
+  background: var(--green);
+  opacity: 0.3;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.6); opacity: 0; }
+}
+.side-health-score {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--label);
+  line-height: 1;
+}
+.side-health-score .unit {
+  font-size: 13px;
+  color: var(--label-3);
+  font-weight: 500;
+  margin-left: 2px;
+}
+.side-health-desc {
+  font-size: 11px;
+  color: var(--label-2);
+  margin-top: 6px;
+}
+
+/* ============ 主区 ============ */
+.main { min-width: 0; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(242, 242, 247, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--sep);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--label-3);
+}
+.crumb .cur { color: var(--label); font-weight: 600; }
+.crumb .sep { color: var(--label-4); }
+
+.date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg-elev);
+  border: 1px solid var(--sep);
+  border-radius: 10px;
+  padding: 3px;
+}
+.date-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--label-2);
+  font-size: 12px;
+  transition: background 0.15s;
+  display: grid; place-items: center;
+}
+.date-btn:hover { background: var(--bg-hover); }
+.date-current {
+  padding: 6px 12px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--label);
+}
+.date-today {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-elev);
+  border: 1px solid var(--sep);
+  border-radius: 10px;
+  padding: 7px 12px;
+  width: 260px;
+}
+.search-wrap input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--label);
+  width: 100%;
+}
+.search-wrap input::placeholder { color: var(--label-3); }
+
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  display: grid;
+  place-items: center;
+  color: white;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ============ 视图容器 ============ */
+.view {
+  display: none;
+  padding: 28px 32px 60px;
+  max-width: 1400px;
+  animation: slideUp 0.3s ease;
+}
+.view.on { display: block; }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-head {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.page-title {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.page-sub {
+  font-size: 13px;
+  color: var(--label-3);
+}
+
+.page-head-actions { display: flex; gap: 10px; align-items: center; }
+
+/* ============ 通用组件 ============ */
+.panel {
+  background: var(--bg-elev);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--sep);
+  overflow: hidden;
+}
+.panel-head {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.panel-head.bordered { border-bottom: 1px solid var(--sep); }
+.panel-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.panel-sub {
+  font-size: 12px;
+  color: var(--label-3);
+  margin-top: 2px;
+}
+.panel-body { padding: 20px; }
+.panel-body.flush { padding: 0; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--sep);
+  background: var(--bg-elev);
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--sans);
+}
+.btn:hover { background: var(--bg-hover); }
+.btn-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+  font-weight: 600;
+}
+.btn-primary:hover { background: #0066d6; border-color: #0066d6; }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+}
+.tag-blue { background: var(--blue-soft); color: var(--blue); }
+.tag-green { background: var(--green-soft); color: var(--green); }
+.tag-mint { background: var(--mint-soft); color: var(--mint); }
+.tag-orange { background: var(--orange-soft); color: var(--orange); }
+.tag-red { background: var(--red-soft); color: var(--red); }
+.tag-purple { background: var(--purple-soft); color: var(--purple); }
+.tag-indigo { background: var(--indigo-soft); color: var(--indigo); }
+.tag-teal { background: var(--teal-soft); color: var(--teal); }
+.tag-yellow { background: var(--yellow-soft); color: #b88700; }
+.tag-gray { background: var(--bg-hover); color: var(--label-2); }
+
+/* 路径 */
+.path {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--label-2);
+  background: var(--bg);
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--sep);
+  display: inline-block;
+  cursor: pointer;
+  transition: all 0.15s;
+  word-break: break-all;
+}
+.path:hover { background: var(--bg-hover); color: var(--blue); }
+
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-12 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+
+/* ============ 概览页 ============ */
+.hero {
+  background: var(--bg-elev);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--sep);
+}
+.hero-deco {
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--blue-soft), transparent 70%);
+  pointer-events: none;
+}
+.hero-greet {
+  font-size: 14px;
+  color: var(--label-3);
+  margin-bottom: 4px;
+}
+.hero-date {
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--label-2);
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 600;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  background: var(--blue-soft);
+  border-radius: 20px;
+}
+.hero-onething {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  max-width: 700px;
+  color: var(--label);
+  margin-bottom: 22px;
+}
+.hero-meta {
+  display: flex;
+  gap: 36px;
+  padding-top: 18px;
+  border-top: 1px solid var(--sep);
+  flex-wrap: wrap;
+}
+.hero-meta-item { display: flex; flex-direction: column; gap: 4px; }
+.hero-meta-label { font-size: 12px; color: var(--label-3); }
+.hero-meta-val {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.hero-meta-val.blue { color: var(--blue); }
+.hero-meta-val.green { color: var(--green); }
+.hero-meta-val.orange { color: var(--orange); }
+
+.stat-card {
+  background: var(--bg-elev);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  border: 1px solid var(--sep);
+  position: relative;
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--label-3);
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+.stat-value {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.stat-value .unit {
+  font-size: 14px;
+  color: var(--label-3);
+  font-weight: 500;
+  margin-left: 3px;
+}
+.stat-trend {
+  font-size: 11.5px;
+  color: var(--label-3);
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stat-trend.up { color: var(--green); }
+.stat-trend.down { color: var(--red); }
+
+/* ============ 计划页 · 日历 ============ */
+.one-thing-bar {
+  background: linear-gradient(135deg, var(--blue-soft), #f0e8ff);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid rgba(0, 122, 255, 0.12);
+}
+.one-thing-left { flex: 1; }
+.one-thing-label {
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.one-thing-text {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--label);
+  line-height: 1.5;
+}
+
+.seg {
+  display: inline-flex;
+  background: var(--bg-hover);
+  border-radius: 9px;
+  padding: 2px;
+}
+.seg button {
+  background: transparent;
+  border: none;
+  padding: 5px 14px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--label-2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--sans);
+}
+.seg button.on {
+  background: var(--bg-elev);
+  color: var(--label);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+
+.calendar {
+  background: var(--bg-elev);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  border: 1px solid var(--sep);
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.cal-month {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.cal-month .year {
+  color: var(--label-3);
+  font-weight: 500;
+  margin-left: 6px;
+}
+.cal-nav { display: flex; gap: 4px; }
+.cal-btn {
+  width: 32px; height: 32px;
+  background: var(--bg-soft);
+  border: 1px solid var(--sep);
+  border-radius: 8px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--label-2);
+  transition: all 0.15s;
+}
+.cal-btn:hover { background: var(--bg-hover); }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.cal-dow {
+  font-size: 11px;
+  color: var(--label-3);
+  padding: 6px 10px;
+  font-weight: 500;
+}
+.cal-cell {
+  aspect-ratio: 1 / 0.88;
+  background: var(--bg-soft);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid transparent;
+  overflow: hidden;
+}
+.cal-cell:hover { background: var(--bg-hover); transform: translateY(-1px); }
+.cal-cell.future { opacity: 0.4; cursor: default; background: transparent; }
+.cal-cell.future:hover { transform: none; background: transparent; }
+.cal-cell.today {
+  background: var(--blue-soft);
+  border-color: var(--blue);
+}
+.cal-cell.miss {
+  background: var(--red-soft);
+  border-color: rgba(255, 59, 48, 0.2);
+}
+.cal-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cal-day {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--label);
+}
+.cal-cell.today .cal-day { color: var(--blue); }
+.cal-cell.miss .cal-day { color: var(--red); }
+.cal-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+.cal-dot.ok { background: var(--green); }
+.cal-dot.mid { background: var(--orange); }
+.cal-dot.miss { background: var(--red); }
+.cal-text {
+  font-family: var(--serif);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--label-2);
+  line-height: 1.3;
+  flex: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cal-foot {
+  font-size: 10px;
+  color: var(--label-3);
+  font-weight: 500;
+}
+
+.legend {
+  display: flex;
+  gap: 20px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sep);
+  flex-wrap: wrap;
+}
+.legend-item {
+  font-size: 12px;
+  color: var(--label-3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ============ 时间轴 ============ */
+.timeline {
+  position: relative;
+  padding: 18px 20px 18px 92px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 76px;
+  top: 28px; bottom: 28px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--blue), var(--mint));
+  border-radius: 1px;
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 14px;
+  background: var(--bg-soft);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+.tl-item:hover { background: var(--bg-hover); }
+.tl-item.done { background: var(--green-soft); border-color: rgba(52, 199, 89, 0.15); }
+.tl-item.now { background: var(--blue-soft); border-color: rgba(0, 122, 255, 0.15); }
+
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -22px; top: 20px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--bg-elev);
+  border: 2px solid var(--label-4);
+}
+.tl-item.done::before { border-color: var(--green); background: var(--green); }
+.tl-item.now::before { border-color: var(--blue); background: var(--blue); box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15); }
+
+.tl-time {
+  position: absolute;
+  left: -92px; top: 18px;
+  width: 66px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--label-3);
+  font-weight: 500;
+}
+.tl-title {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tl-desc {
+  font-size: 13px;
+  color: var(--label-2);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+.tl-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ============ 思考页 ============ */
+.think-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; }
+
+.tin-card {
+  background: var(--bg-soft);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  position: relative;
+  border-left: 3px solid var(--purple);
+}
+.tin-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--label-3);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.tin-text {
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--label);
+}
+
+.compose {
+  background: var(--bg-elev);
+  border: 1px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-top: 18px;
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+.compose textarea {
+  width: 100%;
+  min-height: 80px;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: vertical;
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--label);
+}
+.compose-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sep);
+  font-size: 11px;
+  color: var(--label-3);
+}
+
+.think-sec {
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  background: var(--bg-soft);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--sep-strong);
+}
+.think-sec.highlight {
+  background: linear-gradient(100deg, var(--yellow-soft), var(--bg-soft));
+  border-left-color: var(--yellow);
+}
+.think-sec.new {
+  background: linear-gradient(100deg, var(--green-soft), var(--bg-soft));
+  border-left-color: var(--green);
+}
+.think-sec.action {
+  background: linear-gradient(100deg, var(--orange-soft), var(--bg-soft));
+  border-left-color: var(--orange);
+}
+.think-sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.think-sec-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+}
+.think-sec-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--label-3);
+  font-weight: 500;
+}
+.think-li {
+  font-family: var(--serif);
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--label);
+  padding: 5px 0 5px 16px;
+  position: relative;
+}
+.think-li::before {
+  content: '·';
+  position: absolute;
+  left: 0; top: 5px;
+  color: var(--label-4);
+  font-weight: 700;
+  font-size: 18px;
+}
+.think-li b { font-weight: 700; }
+
+/* ============ 输出页 ============ */
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  background: var(--bg-hover);
+  padding: 3px;
+  border-radius: 10px;
+  margin-bottom: 22px;
+}
+.tab {
+  background: transparent;
+  border: none;
+  padding: 7px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label-2);
+  cursor: pointer;
+  font-family: var(--sans);
+}
+.tab.on {
+  background: var(--bg-elev);
+  color: var(--label);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tab-count {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 11px;
+  color: var(--label-3);
+  font-weight: 500;
+}
+.tab.on .tab-count { color: var(--label-2); }
+
+.pane { display: none; }
+.pane.on { display: block; }
+
+.kc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+.kcard {
+  background: var(--bg-elev);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 1px solid var(--sep);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.2s;
+}
+.kcard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: var(--sep-strong);
+}
+.kcard-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sep);
+}
+.kcard-date {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--label-3);
+}
+.kcard-sec-label {
+  font-size: 11px;
+  color: var(--label-3);
+  font-weight: 600;
+  margin-top: 2px;
+}
+.kcard-q {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--label-2);
+  line-height: 1.55;
+}
+.kcard-a {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--label);
+}
+.kcard-body {
+  font-family: var(--serif);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--label-2);
+}
+.kcard-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--sep);
+}
+
+.wechat {
+  background: #fafafa;
+  border-radius: var(--radius-lg);
+  padding: 44px 42px;
+  font-family: var(--serif);
+  max-height: 640px;
+  overflow-y: auto;
+  border: 1px solid var(--sep);
+  color: #2c2c2e;
+}
+.wechat h1 {
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  letter-spacing: -0.015em;
+}
+.wechat .meta {
+  color: #8e8e93;
+  font-size: 13px;
+  margin-bottom: 26px;
+  font-family: var(--sans);
+}
+.wechat h2 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 28px 0 14px;
+  padding-left: 12px;
+  border-left: 3px solid var(--green);
+  line-height: 1.4;
+}
+.wechat p {
+  font-size: 15.5px;
+  line-height: 1.9;
+  margin-bottom: 14px;
+  color: #1c1c1e;
+}
+.wechat blockquote {
+  background: var(--green-soft);
+  border-left: 3px solid var(--green);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  color: #3a3a3c;
+  font-size: 14.5px;
+  line-height: 1.75;
+  margin: 16px 0;
+}
+
+.x-thread { display: flex; flex-direction: column; gap: 10px; }
+.tweet {
+  background: var(--bg-elev);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  border: 1px solid var(--sep);
+  position: relative;
+}
+.tweet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: var(--label-3);
+  font-weight: 500;
+}
+.tweet-body {
+  font-family: var(--serif);
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--label);
+  white-space: pre-wrap;
+}
+.tweet-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sep);
+  font-size: 11px;
+  color: var(--label-3);
+}
+
+.side-stats {
+  background: var(--bg-elev);
+  border-radius: var(--radius);
+  padding: 16px;
+  border: 1px solid var(--sep);
+}
+.side-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--sep);
+  font-size: 13px;
+}
+.side-stat-row:last-child { border: none; }
+.side-stat-row .key { color: var(--label-3); }
+.side-stat-row .val { font-weight: 600; font-family: var(--mono); }
+
+/* ============ 复盘页 ============ */
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.score {
+  background: var(--bg-elev);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 1px solid var(--sep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.ring {
+  width: 96px; height: 96px;
+  position: relative;
+}
+.ring svg { transform: rotate(-90deg); }
+.ring-track { stroke: var(--bg); }
+.ring-val { transition: stroke-dashoffset 1s ease; }
+.ring-val.blue { stroke: var(--blue); }
+.ring-val.green { stroke: var(--green); }
+.ring-val.orange { stroke: var(--orange); }
+.ring-val.red { stroke: var(--red); }
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring-num {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.ring-unit { font-size: 11px; color: var(--label-3); margin-top: 3px; }
+.score-name {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+}
+.score-desc {
+  font-size: 11.5px;
+  color: var(--label-3);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.rev-sec {
+  background: var(--bg-elev);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  margin-bottom: 14px;
+  border: 1px solid var(--sep);
+}
+.rev-sec.danger { background: var(--red-soft); border-color: rgba(255, 59, 48, 0.15); }
+.rev-sec.success { background: var(--green-soft); border-color: rgba(52, 199, 89, 0.15); }
+.rev-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--sep);
+}
+.rev-sec-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rev-sec-title .n {
+  font-style: italic;
+  color: var(--label-3);
+  font-weight: 500;
+}
+
+.cmp-row {
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sep);
+  align-items: center;
+}
+.cmp-row:last-child { border: none; }
+.cmp-plan {
+  font-family: var(--serif);
+  font-size: 13.5px;
+  color: var(--label);
+}
+.cmp-arrow { text-align: center; color: var(--label-4); font-size: 14px; }
+.cmp-act {
+  font-family: var(--serif);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.cmp-act.ok { color: var(--green); }
+.cmp-act.no { color: var(--red); }
+.cmp-act.mid { color: var(--orange); }
+
+.seed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.seed {
+  background: var(--bg-soft);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  border: 1px solid var(--sep);
+}
+.seed-label {
+  font-size: 11px;
+  color: var(--label-3);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.seed-val {
+  font-family: var(--serif);
+  font-size: 13.5px;
+  line-height: 1.7;
+  font-weight: 500;
+  color: var(--label);
+}
+.budget-rows { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+.budget-row {
+  display: grid;
+  grid-template-columns: 68px 1fr 38px;
+  gap: 10px;
+  align-items: center;
+}
+.budget-k { font-size: 12.5px; color: var(--label-2); font-family: var(--serif); }
+.budget-bar {
+  height: 6px;
+  background: var(--bg-hover);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.budget-fill { height: 100%; border-radius: 3px; }
+.budget-v { font-family: var(--mono); font-size: 11px; color: var(--label-3); text-align: right; }
+
+/* ============ 统筹页 ============ */
+.flow {
+  background: var(--bg-elev);
+  border-radius: var(--radius-lg);
+  padding: 26px 30px;
+  margin-bottom: 18px;
+  border: 1px solid var(--sep);
+  overflow-x: auto;
+}
+.flow-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.flow-title { font-family: var(--serif); font-size: 17px; font-weight: 700; }
+.flow-title-sub { font-size: 12px; color: var(--label-3); margin-top: 2px; }
+.flow-legend { display: flex; gap: 12px; }
+
+.flow-nodes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  position: relative;
+  min-width: 760px;
+  gap: 0;
+  padding-top: 6px;
+}
+.fn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+}
+.fn-c {
+  width: 62px; height: 62px;
+  background: var(--bg-soft);
+  border: 2px solid var(--sep-strong);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  transition: all 0.2s;
+  position: relative;
+}
+.fn:hover .fn-c { transform: scale(1.04); }
+.fn.ok .fn-c { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+.fn.warn .fn-c { background: var(--orange-soft); border-color: var(--orange); color: var(--orange); }
+.fn.err .fn-c { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+.fn.wait .fn-c {
+  background: transparent;
+  border-color: var(--label-4);
+  border-style: dashed;
+  color: var(--label-3);
+}
+.fn-name {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label);
+}
+.fn-time {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--label-3);
+}
+
+.flow-edge {
+  position: absolute;
+  top: 37px;
+  height: 2px;
+  z-index: 1;
+  border-radius: 1px;
+}
+.flow-edge.ok { background: var(--green); }
+.flow-edge.warn { background: repeating-linear-gradient(90deg, var(--orange), var(--orange) 4px, transparent 4px, transparent 8px); }
+.flow-edge.err { background: repeating-linear-gradient(90deg, var(--red), var(--red) 4px, transparent 4px, transparent 8px); opacity: 0.4; }
+.flow-edge.wait { background: var(--bg-hover); }
+
+/* 风险 */
+.risk {
+  background: var(--bg-elev);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid var(--sep);
+}
+.risk.p1 { background: var(--red-soft); border-color: rgba(255, 59, 48, 0.15); }
+.risk.p2 { background: var(--orange-soft); border-color: rgba(255, 149, 0, 0.15); }
+.risk-prio {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: 14px;
+}
+.risk.p1 .risk-prio { background: var(--red); color: white; }
+.risk.p2 .risk-prio { background: var(--orange); color: white; }
+.risk.p3 .risk-prio { background: var(--bg-hover); color: var(--label-3); }
+.risk-title {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.risk-desc {
+  font-size: 12px;
+  color: var(--label-2);
+  line-height: 1.55;
+}
+
+/* 巡检日志 */
+.audit-row {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sep);
+}
+.audit-row:last-child { border: none; }
+.audit-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.audit-row-body {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--label);
+  line-height: 1.6;
+}
+.audit-row.wait .audit-row-body { color: var(--label-3); }
+
+/* 需求信号表 */
+.demand-filters {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.filter-label { font-size: 11px; color: var(--label-3); font-weight: 600; margin-right: 4px; }
+.chip {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: var(--bg-hover);
+  color: var(--label-2);
+  cursor: pointer;
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+.chip.on {
+  background: var(--blue);
+  color: white;
+  font-weight: 600;
+}
+
+.d-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.d-table thead {
+  background: var(--bg-soft);
+}
+.d-table th {
+  font-size: 11px;
+  color: var(--label-3);
+  text-align: left;
+  padding: 10px 14px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--sep);
+}
+.d-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--sep);
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--label);
+  line-height: 1.6;
+  vertical-align: top;
+}
+.d-table tr:hover td { background: var(--bg-soft); }
+.quote {
+  font-style: italic;
+  color: var(--label-2);
+  background: var(--bg-soft);
+  padding: 8px 12px;
+  border-left: 2px solid var(--purple);
+  border-radius: 0 6px 6px 0;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+
+/* 抽屉 */
+.drawer-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 40;
+}
+.drawer-mask.on { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 480px;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-lg);
+  z-index: 50;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  padding: 24px 28px;
+  overflow-y: auto;
+}
+.drawer.on { transform: translateX(0); }
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--sep);
+  margin-bottom: 20px;
+}
+.drawer-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.drawer-sub {
+  font-size: 12px;
+  color: var(--label-3);
+  margin-top: 3px;
+}
+.drawer-close {
+  background: var(--bg-soft);
+  border: none;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--label-2);
+  display: grid;
+  place-items: center;
+  transition: all 0.15s;
+}
+.drawer-close:hover { background: var(--bg-hover); }
+
+/* 图标线条 */
+.i { stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--sep-strong); border-radius: 5px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--label-4); }
+
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.mt-18 { margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 侧边栏 ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">原</div>
+      <div>
+        <div class="brand-name">原子驾驶舱</div>
+        <div class="brand-ver">v 1.0</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">日常闭环</div>
+      <div class="nav-item active" data-view="dashboard">
+        <svg class="ico" viewBox="0 0 20 20"><path class="i" d="M3 3h6v6H3zM11 3h6v4h-6zM3 11h6v6H3zM11 9h6v8h-6z"/></svg>
+        总览
+      </div>
+      <div class="nav-item" data-view="plan">
+        <svg class="ico" viewBox="0 0 20 20"><path class="i" d="M3 4h14v13H3zM3 8h14M7 2v4M13 2v4"/></svg>
+        每日计划
+      </div>
+      <div class="nav-item" data-view="think">
+        <svg class="ico" viewBox="0 0 20 20"><path class="i" d="M10 2a7 7 0 00-4 12.6V17h8v-2.4A7 7 0 0010 2zM8 19h4"/></svg>
+        每日思考
+        <span class="badge">3</span>
+      </div>
+      <div class="nav-item" data-view="write">
+        <svg class="ico" viewBox="0 0 20 20"><path class="i" d="M14 3l3 3-10 10H4v-3zM12 5l3 3"/></svg>
+        每日输出
+      </div>
+      <div class="nav-item" data-view="review">
+        <svg class="ico" viewBox="0 0 20 20"><path class="i" d="M4 6h12v10H4zM7 3v4M13 3v4M4 10h12M7 13h2M11 13h4"/></svg>
+        每日复盘
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">系统管理</div>
+      <div class="nav-item" data-view="control">
+        <svg class="ico" viewBox="0 0 20 20"><circle class="i" cx="10" cy="10" r="3"/><path class="i" d="M10 2v3M10 15v3M18 10h-3M5 10H2M15.7 4.3l-2.1 2.1M6.4 13.6l-2.1 2.1M15.7 15.7l-2.1-2.1M6.4 6.4L4.3 4.3"/></svg>
+        学习统筹
+        <span class="badge warn">2</span>
+      </div>
+      <div class="nav-item" data-view="knowledge">
+        <svg class="ico" viewBox="0 0 20 20"><path class="i" d="M3 4v12l5-2 4 2 5-2V2l-5 2-4-2z"/></svg>
+        知识库
+      </div>
+      <div class="nav-item" data-view="settings">
+        <svg class="ico" viewBox="0 0 20 20"><circle class="i" cx="10" cy="10" r="3"/><path class="i" d="M16.2 12.5l1.3 1.1-1.5 2.6-1.6-.5a6 6 0 01-1.9 1.1l-.3 1.7h-3l-.3-1.7a6 6 0 01-1.9-1.1l-1.6.5-1.5-2.6 1.3-1.1a6 6 0 010-2.2L2.3 7.9l1.5-2.6 1.6.5a6 6 0 011.9-1.1l.3-1.7h3l.3 1.7c.7.2 1.3.6 1.9 1.1l1.6-.5 1.5 2.6-1.3 1.1a6 6 0 010 2.2z"/></svg>
+        系统配置
+      </div>
+    </div>
+
+    <div class="side-health">
+      <div class="side-health-row">
+        <div class="side-health-title">系统健康</div>
+        <div class="side-dot"></div>
+      </div>
+      <div class="side-health-score">86<span class="unit">/ 100</span></div>
+      <div class="side-health-desc">4 个智能体正常 · 1 个待处理</div>
+    </div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <main class="main">
+
+    <!-- 顶栏 -->
+    <div class="topbar">
+      <div class="crumb">
+        <span>驾驶舱</span>
+        <span class="sep">/</span>
+        <span class="cur" id="crumb">总览</span>
+      </div>
+
+      <div class="date-pill">
+        <button class="date-btn" aria-label="前一天">
+          <svg width="14" height="14" viewBox="0 0 14 14"><path class="i" d="M8.5 3L4 7l4.5 4"/></svg>
+        </button>
+        <div class="date-current">4 月 23 日  周四</div>
+        <button class="date-btn" aria-label="后一天">
+          <svg width="14" height="14" viewBox="0 0 14 14"><path class="i" d="M5.5 3L10 7l-4.5 4"/></svg>
+        </button>
+        <button class="date-btn date-today">今天</button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 20 20" style="color: var(--label-3)"><circle class="i" cx="9" cy="9" r="6"/><path class="i" d="M14 14l4 4"/></svg>
+          <input placeholder="搜索卡片 / 思考 / 文件路径">
+        </div>
+        <div class="avatar">高</div>
+      </div>
+    </div>
+
+    <!-- ========= 总览 ========= -->
+    <section class="view on" data-view="dashboard">
+      <div class="hero">
+        <div class="hero-deco"></div>
+        <div class="hero-greet">早上好，林哥 👋</div>
+        <div class="hero-date">2026 年 4 月 23 日  星期四 · 广州 23℃ 多云</div>
+        <div class="hero-label">
+          <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="currentColor"/></svg>
+          今日要事
+        </div>
+        <div class="hero-onething">
+          梳理《需求挖掘手册》第 3 章，从 X 和 Reddit 各抽取 3 条可验证痛点信号
+        </div>
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <div class="hero-meta-label">计划状态</div>
+            <div class="hero-meta-val green">已生成 · 09:00</div>
+          </div>
+          <div class="hero-meta-item">
+            <div class="hero-meta-label">时间预算</div>
+            <div class="hero-meta-val">60 分钟</div>
+          </div>
+          <div class="hero-meta-item">
+            <div class="hero-meta-label">执行进度</div>
+            <div class="hero-meta-val orange">2 / 3 · 67%</div>
+          </div>
+          <div class="hero-meta-item">
+            <div class="hero-meta-label">新增信号</div>
+            <div class="hero-meta-val blue">+4 条</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4 mb-20">
+        <div class="stat-card">
+          <div class="stat-label">连续执行</div>
+          <div class="stat-value">23<span class="unit">天</span></div>
+          <div class="stat-trend up">↑ 本月新高</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">本周卡片</div>
+          <div class="stat-value">12</div>
+          <div class="stat-trend up">↑ 比上周多 3 张</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">需求信号</div>
+          <div class="stat-value">34</div>
+          <div class="stat-trend">近 7 天累计</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">完整闭环</div>
+          <div class="stat-value">6<span class="unit">/ 7</span></div>
+          <div class="stat-trend down">↓ 21 日缺失</div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="panel">
+          <div class="panel-head bordered">
+            <div>
+              <div class="panel-title">闭环链路</div>
+              <div class="panel-sub">今日五个智能体的协作状态</div>
+            </div>
+            <span class="tag tag-orange">1 项待处理</span>
+          </div>
+          <div class="panel-body" style="padding: 30px 20px;">
+            <div class="flow-nodes">
+              <div class="flow-edge ok" style="left: 10%; width: 13.3%;"></div>
+              <div class="flow-edge ok" style="left: 26.6%; width: 13.3%;"></div>
+              <div class="flow-edge warn" style="left: 43.3%; width: 13.3%;"></div>
+              <div class="flow-edge wait" style="left: 60%; width: 13.3%;"></div>
+              <div class="flow-edge wait" style="left: 76.6%; width: 13.3%;"></div>
+
+              <div class="fn ok">
+                <div class="fn-c">✓</div>
+                <div class="fn-name">昨日复盘</div>
+                <div class="fn-time">昨 21:40</div>
+              </div>
+              <div class="fn ok">
+                <div class="fn-c">✓</div>
+                <div class="fn-name">今日计划</div>
+                <div class="fn-time">09:00</div>
+              </div>
+              <div class="fn warn">
+                <div class="fn-c">!</div>
+                <div class="fn-name">今日思考</div>
+                <div class="fn-time">13:25</div>
+              </div>
+              <div class="fn wait">
+                <div class="fn-c">•</div>
+                <div class="fn-name">今日输出</div>
+                <div class="fn-time">等待中</div>
+              </div>
+              <div class="fn wait">
+                <div class="fn-c">•</div>
+                <div class="fn-name">今日复盘</div>
+                <div class="fn-time">21:30</div>
+              </div>
+              <div class="fn wait">
+                <div class="fn-c">◇</div>
+                <div class="fn-name">明日种子</div>
+                <div class="fn-time">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head bordered">
+            <div>
+              <div class="panel-title">近日动态</div>
+              <div class="panel-sub">最新落盘的产物</div>
+            </div>
+          </div>
+          <div class="panel-body flush">
+            <div style="padding: 14px 20px; border-bottom: 1px solid var(--sep); display: flex; gap: 12px; align-items: flex-start;">
+              <span class="tag tag-blue">计划</span>
+              <div style="flex: 1;">
+                <div style="font-family: var(--serif); font-size: 13.5px; font-weight: 600; color: var(--label); line-height: 1.55;">今日计划已生成，要事已明确</div>
+                <div style="font-family: var(--mono); font-size: 10.5px; color: var(--label-3); margin-top: 4px;">2026-04-23 09:00</div>
+              </div>
+            </div>
+            <div style="padding: 14px 20px; border-bottom: 1px solid var(--sep); display: flex; gap: 12px; align-items: flex-start;">
+              <span class="tag tag-purple">思考</span>
+              <div style="flex: 1;">
+                <div style="font-family: var(--serif); font-size: 13.5px; font-weight: 600; color: var(--label); line-height: 1.55;">关于「变富四阶段」的判断已澄清</div>
+                <div style="font-family: var(--mono); font-size: 10.5px; color: var(--label-3); margin-top: 4px;">2026-04-22 17:21</div>
+              </div>
+            </div>
+            <div style="padding: 14px 20px; border-bottom: 1px solid var(--sep); display: flex; gap: 12px; align-items: flex-start;">
+              <span class="tag tag-mint">输出</span>
+              <div style="flex: 1;">
+                <div style="font-family: var(--serif); font-size: 13.5px; font-weight: 600; color: var(--label); line-height: 1.55;">公众号草稿完成《变富四阶段》2340 字</div>
+                <div style="font-family: var(--mono); font-size: 10.5px; color: var(--label-3); margin-top: 4px;">2026-04-22 17:32</div>
+              </div>
+            </div>
+            <div style="padding: 14px 20px; display: flex; gap: 12px; align-items: flex-start;">
+              <span class="tag tag-orange">统筹</span>
+              <div style="flex: 1;">
+                <div style="font-family: var(--serif); font-size: 13.5px; font-weight: 600; color: var(--label); line-height: 1.55;">发现风险：计划任务与写作产出未对齐</div>
+                <div style="font-family: var(--mono); font-size: 10.5px; color: var(--label-3); margin-top: 4px;">2026-04-22 · P2 优先级</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= 每日计划 ========= -->
+    <section class="view" data-view="plan">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">每日计划</h1>
+          <div class="page-sub">60 分钟极简版 · 每日早上 09:00 生成</div>
+        </div>
+        <div class="page-head-actions">
+          <div class="seg" id="planSeg">
+            <button class="on" data-mode="cal">月历</button>
+            <button data-mode="line">时间轴</button>
+          </div>
+          <button class="btn">重新生成</button>
+        </div>
+      </div>
+
+      <div class="one-thing-bar">
+        <div class="one-thing-left">
+          <div class="one-thing-label">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path fill="currentColor" d="M6 0l1.6 4.2L12 4.6l-3.2 3L9.6 12 6 9.6 2.4 12l.8-4.4L0 4.6l4.4-.4z"/></svg>
+            今日要事
+          </div>
+          <div class="one-thing-text">梳理《需求挖掘手册》第 3 章，从 X 和 Reddit 各抽取 3 条可验证痛点信号</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <span class="tag tag-blue">P1</span>
+          <span class="tag tag-gray">60 分钟</span>
+        </div>
+      </div>
+
+      <!-- 月历 -->
+      <div data-mode-target="cal">
+        <div class="calendar">
+          <div class="cal-head">
+            <div class="cal-month">四月<span class="year">2026</span></div>
+            <div class="cal-nav">
+              <button class="cal-btn"><svg width="14" height="14" viewBox="0 0 14 14"><path class="i" d="M8.5 3L4 7l4.5 4"/></svg></button>
+              <button class="cal-btn"><svg width="14" height="14" viewBox="0 0 14 14"><path class="i" d="M5.5 3L10 7l-4.5 4"/></svg></button>
+            </div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="cal-dot ok"></span> 已完成</span>
+            <span class="legend-item"><span class="cal-dot mid"></span> 部分完成</span>
+            <span class="legend-item"><span class="cal-dot miss"></span> 计划缺失</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 时间轴 -->
+      <div data-mode-target="line" style="display: none;">
+        <div class="grid-12">
+          <div class="panel">
+            <div class="panel-head bordered">
+              <div>
+                <div class="panel-title">今日时间块</div>
+                <div class="panel-sub">09:00 – 10:00 · 共 3 段</div>
+              </div>
+              <span class="tag tag-blue">进行中</span>
+            </div>
+            <div class="timeline">
+              <div class="tl-item done">
+                <div class="tl-time">09:00<br>09:20</div>
+                <div class="tl-title">深度源：需求挖掘手册 第 3 章</div>
+                <div class="tl-desc">重点读「意图分类」与「信号可信度评估」，完成后标注今天要验证的两个问题</div>
+                <div class="tl-tags">
+                  <span class="tag tag-purple">深度源</span>
+                  <span class="tag tag-gray">商业调查型</span>
+                  <span class="tag tag-blue">P1</span>
+                </div>
+              </div>
+              <div class="tl-item now">
+                <div class="tl-time">09:20<br>09:40</div>
+                <div class="tl-title">行业源：Reddit 热帖扫读</div>
+                <div class="tl-desc">扫读 r/indiehackers 前 15 条帖子和高票评论，摘出 3 条重复出现的痛点</div>
+                <div class="tl-tags">
+                  <span class="tag tag-teal">行业源</span>
+                  <span class="tag tag-gray">商业调查型</span>
+                  <span class="tag tag-orange">P2</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-time">09:40<br>10:00</div>
+                <div class="tl-title">灵感源：3 位 Builder 近况</div>
+                <div class="tl-desc">查看几位关注的独立开发者近 48 小时动态，记录 1 条可迁移的产品观察</div>
+                <div class="tl-tags">
+                  <span class="tag tag-orange">灵感源</span>
+                  <span class="tag tag-gray">导航型</span>
+                  <span class="tag tag-gray">P3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title" style="font-size: 15px;">心态</div></div>
+              <div class="panel-body" style="padding-top: 0;">
+                <div style="font-family: var(--serif); font-size: 13.5px; line-height: 1.8; color: var(--label);">
+                  今天不追求"看完多少"，而是"能写出几条可追溯的需求假设"。每读一段文字都问自己：为什么看、要判什么、产出什么。
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title" style="font-size: 15px;">今日目的</div></div>
+              <div class="panel-body" style="padding-top: 0;">
+                <div style="font-family: var(--serif); font-size: 13.5px; line-height: 1.8; color: var(--label);">
+                  高质量挖掘需求信号。目标：今天至少沉淀 <b style="color: var(--blue);">2 条 P1 信号</b> 进入需求池。
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title" style="font-size: 15px;">完成标记</div></div>
+              <div class="panel-body" style="padding-top: 0;">
+                <label style="display: flex; gap: 10px; padding: 7px 0; align-items: center; cursor: pointer;">
+                  <input type="checkbox" checked style="accent-color: var(--blue);">
+                  <span style="font-family: var(--serif); font-size: 13px;">读完第 3 章并标注重点</span>
+                </label>
+                <label style="display: flex; gap: 10px; padding: 7px 0; align-items: center; cursor: pointer; border-top: 1px solid var(--sep);">
+                  <input type="checkbox" checked style="accent-color: var(--blue);">
+                  <span style="font-family: var(--serif); font-size: 13px;">Reddit 摘出 3 条痛点证据</span>
+                </label>
+                <label style="display: flex; gap: 10px; padding: 7px 0; align-items: center; cursor: pointer; border-top: 1px solid var(--sep);">
+                  <input type="checkbox" style="accent-color: var(--blue);">
+                  <span style="font-family: var(--serif); font-size: 13px; color: var(--label-2);">3 位 Builder 近况</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 记录位置 -->
+      <div class="panel mt-18">
+        <div class="panel-body">
+          <div style="font-size: 11.5px; color: var(--label-3); font-weight: 600; margin-bottom: 10px;">记录位置</div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="path">/root/atomic_habits/agents/share/plan/out/2026-04-23_daily_plan.md</span>
+            <span class="path">/root/atomic_habits/agents/share/plan/out/2026-04-23_plan_payload.json</span>
+            <span class="path">/root/atomic_habits/agents/share/plan/out/2026-04-23_demand_targets.md</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= 每日思考 ========= -->
+    <section class="view" data-view="think">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">每日思考</h1>
+          <div class="page-sub">原始想法整理为结构化结论，识别新增认知和下一步动作</div>
+        </div>
+        <button class="btn btn-primary">触发智能体分析</button>
+      </div>
+
+      <div class="think-grid">
+        <!-- 左：原始输入 -->
+        <div class="panel">
+          <div class="panel-head bordered">
+            <div>
+              <div class="panel-title">我的原始想法</div>
+              <div class="panel-sub">今日已记录 3 条</div>
+            </div>
+            <span class="tag tag-purple">3 条</span>
+          </div>
+          <div class="panel-body">
+            <div class="tin-card">
+              <div class="tin-meta"><span>12:40</span><span>记录 #1</span></div>
+              <div class="tin-text">读完手册第 3 章，最有用的是意图分类 I/N/C/T。但我感觉"需求挖掘"不能只看平台热帖——很多 P1 信号藏在评论区第 2-3 条回复里，那些是"真的被这个问题卡住的人"。</div>
+            </div>
+            <div class="tin-card">
+              <div class="tin-meta"><span>13:05</span><span>记录 #2</span></div>
+              <div class="tin-text">在 Reddit 看到有人抱怨 Notion AI 的自动摘要对中文支持差，这是不是一个机会？还是已经有人做了？我好像在推特见过一个类似的产品但不记得名字。</div>
+            </div>
+            <div class="tin-card">
+              <div class="tin-meta"><span>13:18</span><span>记录 #3</span></div>
+              <div class="tin-text">「60 分钟原子习惯」执行到第 23 天的感觉：任务本身变轻松了，但"要不要今天再多做一点"的内心挣扎变多了。这可能是另一种失控。</div>
+            </div>
+
+            <div class="compose">
+              <textarea placeholder="记下你刚刚想到的..."></textarea>
+              <div class="compose-foot">
+                <span>写入后由智能体分析</span>
+                <button class="btn btn-primary btn-sm">追加思考</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：分析结果 -->
+        <div class="panel">
+          <div class="panel-head bordered">
+            <div>
+              <div class="panel-title">思考评估结论</div>
+              <div class="panel-sub">最近一次分析 · 13:25</div>
+            </div>
+            <span class="tag tag-green">最新</span>
+          </div>
+          <div class="panel-body">
+
+            <div class="think-sec highlight">
+              <div class="think-sec-head">
+                <div class="think-sec-title"><span class="think-sec-num">01</span>今天最有价值的 3 条思考</div>
+                <span class="tag tag-yellow">重点</span>
+              </div>
+              <div class="think-li"><b>评论区深度信号假设。</b>P1 信号更可能出现在评论区第 2-3 条，而非热帖正文——这是可验证的方法论增量。</div>
+              <div class="think-li"><b>Notion AI 中文摘要缺口。</b>观察到的抱怨加上替代方案空缺，符合手册中的「商业调查型且愿意迁移」特征。</div>
+              <div class="think-li"><b>"多做一点"的反噬。</b>原子习惯稳定后的隐性失控，值得建立一条"收工即收工"的反向规则。</div>
+            </div>
+
+            <div class="think-sec new">
+              <div class="think-sec-head">
+                <div class="think-sec-title"><span class="think-sec-num">02</span>新增认知，建议入库</div>
+                <span class="tag tag-green">+2 张卡片</span>
+              </div>
+              <div class="think-li">
+                卡片一：<b>评论区信号密度高于正文</b>
+                <button class="btn btn-sm" style="margin-left: 6px;">加入知识库</button>
+              </div>
+              <div class="think-li">
+                卡片二：<b>原子习惯稳态后需引入"停止信号"</b>
+                <button class="btn btn-sm" style="margin-left: 6px;">加入知识库</button>
+              </div>
+            </div>
+
+            <div class="think-sec">
+              <div class="think-sec-head">
+                <div class="think-sec-title"><span class="think-sec-num">03</span>重复或已有认知</div>
+                <span class="tag tag-gray">2 条 · 折叠</span>
+              </div>
+              <div class="think-li" style="color: var(--label-3);">意图分类 I/N/C/T — 已在知识库中存档</div>
+              <div class="think-li" style="color: var(--label-3);">60 分钟极简 — 与已有执行节律一致，不重复入库</div>
+            </div>
+
+            <div class="think-sec action">
+              <div class="think-sec-head">
+                <div class="think-sec-title"><span class="think-sec-num">04</span>下一步动作</div>
+                <span class="tag tag-orange">待处理</span>
+              </div>
+              <div class="think-li">交给<b>「每日输出」</b>：以评论区密度假设为主题，产出今日卡片与本周周更素材。</div>
+              <div class="think-li">交给<b>「每日复盘」</b>：核对"多做一点"反噬的实际偏差是否在今晚复盘时出现。</div>
+              <div class="think-li">建议明日<b>「每日计划」</b>：把"Notion AI 中文摘要"列为次日的需求验证专项。</div>
+            </div>
+
+            <div style="margin-top: 16px; padding: 14px; background: var(--bg-soft); border-radius: var(--radius);">
+              <div style="font-size: 11.5px; color: var(--label-3); font-weight: 600; margin-bottom: 8px;">记录位置</div>
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <span class="path">/root/atomic_habits/agents/share/think/out/2026-04-23_think_analysis.md</span>
+                <span class="path">/root/atomic_habits/agents/share/think/out/2026-04-23_think_analysis.json</span>
+                <span class="path">/root/atomic_habits/agents/share/knowledge/index/pending_2026-04-23.md</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= 每日输出 ========= -->
+    <section class="view" data-view="write">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">每日输出</h1>
+          <div class="page-sub">日更知识卡片 · 周更公众号与 X 线程</div>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn">导出周报</button>
+          <button class="btn btn-primary">新建卡片</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="wTabs">
+        <button class="tab on" data-tab="cards">知识卡片<span class="tab-count">12</span></button>
+        <button class="tab" data-tab="wechat">公众号草稿<span class="tab-count">1</span></button>
+        <button class="tab" data-tab="x">X 线程<span class="tab-count">1</span></button>
+      </div>
+
+      <div class="pane on" data-pane="cards">
+        <div class="kc-grid" id="kcGrid"></div>
+      </div>
+
+      <div class="pane" data-pane="wechat">
+        <div class="grid-12">
+          <div>
+            <div class="wechat">
+              <h1>变富四阶段：从"能赚钱"到"让钱自己长"</h1>
+              <div class="meta">高瑞林 · 2026-04-22 · 2340 字 · 预计阅读 8 分钟</div>
+              <p>这篇文章想讲清楚一件事：为什么有人一辈子努力赚钱还是不富，而有人只是做对了几个关键的顺序？我把它拆成四个阶段。</p>
+              <blockquote>你能赚到多少钱，本质上是你所处的阶段决定的，不是你有多努力。</blockquote>
+              <h2>阶段一：靠时间换钱</h2>
+              <p>大部分人终身都停在这里。打卡上班、按小时计费、按件计酬。这一阶段的天花板由你的身体和清醒时间决定。关键问题不是"怎么赚更多"，而是"怎么离开这个阶段"。</p>
+              <h2>阶段二：靠系统换钱</h2>
+              <p>你开始建立一个能自动跑的小系统——可能是一个工具站、一个付费社群、一个自动化服务。它在你睡觉时也在赚钱。这时真正开始分化。</p>
+              <h2>阶段三：靠资产换钱</h2>
+              <p>当系统产出的现金流足够你生活后，多余的钱必须进入资产——股权、房产、生产性的工具。这里的陷阱是把"资产"当成"奢侈消费品"。</p>
+              <h2>阶段四：靠认知换钱</h2>
+              <p>最后一个阶段是判断：判断哪些人值得投资、哪个方向会崛起、哪种能力正在稀缺。到这一步，财富不是做出来的，是"选对"出来的。</p>
+            </div>
+
+            <div class="panel mt-18">
+              <div class="panel-body">
+                <div style="font-size: 11.5px; color: var(--label-3); font-weight: 600; margin-bottom: 10px;">本文引用的本周卡片</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  <span class="tag tag-mint">时间 vs 系统</span>
+                  <span class="tag tag-mint">资产陷阱</span>
+                  <span class="tag tag-mint">认知作为杠杆</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="side-stats">
+              <div class="side-stat-row"><span class="key">字数</span><span class="val">2,340</span></div>
+              <div class="side-stat-row"><span class="key">预计阅读</span><span class="val">8 分钟</span></div>
+              <div class="side-stat-row"><span class="key">甜点区间</span><span class="val" style="color: var(--green);">命中 1500-3000</span></div>
+              <div class="side-stat-row"><span class="key">待验证标签</span><span class="val" style="color: var(--orange);">2 处</span></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head bordered"><div class="panel-title" style="font-size: 15px;">标题建议</div></div>
+              <div class="panel-body" style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="padding: 12px 14px; background: var(--blue-soft); border-radius: 10px; border-left: 3px solid var(--blue); font-family: var(--serif); font-size: 13px; font-weight: 600; cursor: pointer;">变富四阶段：从"能赚钱"到"让钱自己长"</div>
+                <div style="padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; border-left: 3px solid var(--sep-strong); font-family: var(--serif); font-size: 13px; cursor: pointer; color: var(--label-2);">为什么有人努力一辈子还是不富？可能你卡在第一阶段了</div>
+                <div style="padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; border-left: 3px solid var(--sep-strong); font-family: var(--serif); font-size: 13px; cursor: pointer; color: var(--label-2);">时间 → 系统 → 资产 → 认知：财富的四级跃迁</div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary">发送到微信</button>
+            <button class="btn">复制全文</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="x">
+        <div class="grid-12">
+          <div class="x-thread">
+            <div class="tweet">
+              <div class="tweet-head"><span>第 1 条 · 钩子</span><span>142 / 280</span></div>
+              <div class="tweet-body">大部分人一辈子赚不到大钱，不是因为不努力，而是一直卡在"靠时间换钱"的阶段。
+
+我把变富这件事拆成了 4 个阶段，每一阶段的关键不是做更多，而是换一种换钱方式 👇</div>
+            </div>
+            <div class="tweet">
+              <div class="tweet-head"><span>第 2 条</span><span>96 / 280</span></div>
+              <div class="tweet-body">阶段 1：靠时间换钱
+上班、计件、接单。天花板是你的清醒小时数。
+关键问题不是"多赚点"，而是"怎么尽快离开这里"。</div>
+            </div>
+            <div class="tweet">
+              <div class="tweet-head"><span>第 3 条</span><span>108 / 280</span></div>
+              <div class="tweet-body">阶段 2：靠系统换钱
+建一个能自动跑的小系统：工具站、付费社群、自动化服务。
+它在你睡觉时也在赚钱。分化从这里开始。</div>
+            </div>
+            <div class="tweet">
+              <div class="tweet-head"><span>第 4 条</span><span>124 / 280</span></div>
+              <div class="tweet-body">阶段 3：靠资产换钱
+现金流盖过生活费后，多余的钱要进入资产（股权/房产/生产工具），不是奢侈品。
+90% 的人在这步把资产当消费品买。</div>
+            </div>
+            <div class="tweet">
+              <div class="tweet-head"><span>第 5 条</span><span>116 / 280</span></div>
+              <div class="tweet-body">阶段 4：靠认知换钱
+判断哪些人值得投资、哪个方向会崛起、哪种能力正在稀缺。
+到这里，财富不是做出来的，是"选对"出来的。</div>
+            </div>
+            <div class="tweet">
+              <div class="tweet-head"><span>第 6 条 · 行动号召</span><span>78 / 280</span></div>
+              <div class="tweet-body">问自己一句：
+我此刻在哪个阶段？下一步应该做什么？
+
+完整版写成了 2300 字的长文，链接见评论 👇</div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="side-stats">
+              <div class="side-stat-row"><span class="key">推文数</span><span class="val">6 / 8</span></div>
+              <div class="side-stat-row"><span class="key">总字符</span><span class="val">664</span></div>
+              <div class="side-stat-row"><span class="key">超限推文</span><span class="val" style="color: var(--green);">0 条</span></div>
+              <div class="side-stat-row"><span class="key">平均长度</span><span class="val">110</span></div>
+            </div>
+            <button class="btn btn-primary">复制全线程</button>
+            <button class="btn">生成草稿链接</button>
+            <button class="btn">定时发布</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mt-18">
+        <div class="panel-body">
+          <div style="font-size: 11.5px; color: var(--label-3); font-weight: 600; margin-bottom: 10px;">记录位置</div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="path">/root/atomic_habits/agents/share/knowledge/cards/2026-04-23_card_comment_signal_density.md</span>
+            <span class="path">/root/atomic_habits/agents/share/write/out/2026-04-23_write_summary.md</span>
+            <span class="path">/root/atomic_habits/agents/share/published/wechat/2026-04-22_wechat_draft.md</span>
+            <span class="path">/root/atomic_habits/agents/share/published/x/2026-04-22_x_thread_draft.md</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= 每日复盘 ========= -->
+    <section class="view" data-view="review">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">每日复盘</h1>
+          <div class="page-sub">基于当日计划、思考、写作的证据量化复盘</div>
+        </div>
+        <button class="btn btn-primary">重新生成复盘</button>
+      </div>
+
+      <div class="score-grid">
+        <div class="score">
+          <div class="ring">
+            <svg width="96" height="96">
+              <circle class="ring-track" cx="48" cy="48" r="40" stroke-width="7" fill="none"/>
+              <circle class="ring-val blue" cx="48" cy="48" r="40" stroke-width="7" fill="none" stroke-linecap="round" data-p="67"/>
+            </svg>
+            <div class="ring-label"><div class="ring-num">67<span style="font-size:13px;color:var(--label-3);">%</span></div><div class="ring-unit">2 / 3</div></div>
+          </div>
+          <div class="score-name">执行完成度</div>
+          <div class="score-desc">3 项中完成 2 项，第 3 项未触发</div>
+        </div>
+        <div class="score">
+          <div class="ring">
+            <svg width="96" height="96">
+              <circle class="ring-track" cx="48" cy="48" r="40" stroke-width="7" fill="none"/>
+              <circle class="ring-val green" cx="48" cy="48" r="40" stroke-width="7" fill="none" stroke-linecap="round" data-p="80"/>
+            </svg>
+            <div class="ring-label"><div class="ring-num">4<span style="font-size:13px;color:var(--label-3);">/ 5</span></div><div class="ring-unit">专注</div></div>
+          </div>
+          <div class="score-name">专注度</div>
+          <div class="score-desc">深度源时段保持专注，无切屏</div>
+        </div>
+        <div class="score">
+          <div class="ring">
+            <svg width="96" height="96">
+              <circle class="ring-track" cx="48" cy="48" r="40" stroke-width="7" fill="none"/>
+              <circle class="ring-val green" cx="48" cy="48" r="40" stroke-width="7" fill="none" stroke-linecap="round" data-p="90"/>
+            </svg>
+            <div class="ring-label"><div class="ring-num">4.5<span style="font-size:11px;color:var(--label-3);">/ 5</span></div><div class="ring-unit">产出</div></div>
+          </div>
+          <div class="score-name">产出评分</div>
+          <div class="score-desc">1 张新卡片，加 4 条需求信号</div>
+        </div>
+        <div class="score">
+          <div class="ring">
+            <svg width="96" height="96">
+              <circle class="ring-track" cx="48" cy="48" r="40" stroke-width="7" fill="none"/>
+              <circle class="ring-val orange" cx="48" cy="48" r="40" stroke-width="7" fill="none" stroke-linecap="round" data-p="60"/>
+            </svg>
+            <div class="ring-label"><div class="ring-num">3<span style="font-size:13px;color:var(--label-3);">/ 5</span></div><div class="ring-unit">稳定</div></div>
+          </div>
+          <div class="score-name">系统稳定性</div>
+          <div class="score-desc">思考到输出的衔接略偏题</div>
+        </div>
+      </div>
+
+      <div class="rev-sec">
+        <div class="rev-sec-head">
+          <div class="rev-sec-title"><span class="n">01</span>今日完成情况</div>
+          <span class="tag tag-blue">2 / 3 · 67%</span>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-plan">深度源：需求挖掘手册第 3 章</div>
+          <span class="cmp-arrow">→</span>
+          <div class="cmp-act ok">✓ 完成，标注 2 处重点</div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-plan">行业源：Reddit 热帖扫读</div>
+          <span class="cmp-arrow">→</span>
+          <div class="cmp-act ok">✓ 完成，摘出 4 条（超额 1 条）</div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-plan">灵感源：3 位 Builder 近况</div>
+          <span class="cmp-arrow">→</span>
+          <div class="cmp-act no">✗ 未执行，时间用超在 Reddit</div>
+        </div>
+      </div>
+
+      <div class="rev-sec success">
+        <div class="rev-sec-head">
+          <div class="rev-sec-title"><span class="n">02</span>今日关键收获</div>
+        </div>
+        <div class="think-li"><b>方法。</b>评论区信号密度高于热帖正文，这是可复用的新方法论。</div>
+        <div class="think-li"><b>认知。</b>意图分类第一次用在实战中，判断力提升明显。</div>
+        <div class="think-li"><b>习惯。</b>连续第 23 天完成原子任务，时段切换已经自动化。</div>
+      </div>
+
+      <div class="rev-sec danger">
+        <div class="rev-sec-head">
+          <div class="rev-sec-title"><span class="n">03</span>今日偏差与根因</div>
+          <span class="tag tag-red">P2</span>
+        </div>
+        <div class="think-li"><b>事实。</b>灵感源任务被跳过，计划 60 分钟实际执行 52 分钟。</div>
+        <div class="think-li"><b>根因。</b>行业源进入"再深挖一条就够"的状态，拖走了灵感源的时间预算。</div>
+        <div class="think-li"><b>注意。</b>这正是上午第 3 条原始思考预警的"多做一点"反噬信号的实例。</div>
+      </div>
+
+      <div class="rev-sec">
+        <div class="rev-sec-head">
+          <div class="rev-sec-title"><span class="n">04</span>明日改进动作</div>
+          <span class="tag tag-orange">3 条</span>
+        </div>
+        <div class="think-li">每段任务到时间硬切，使用系统计时器而非自控。</div>
+        <div class="think-li">若某段超时，直接压缩次段而非跳过——保持完整度优先。</div>
+        <div class="think-li">把"停止信号"写入计划开头的心态段，每天重读。</div>
+      </div>
+
+      <div class="rev-sec">
+        <div class="rev-sec-head">
+          <div class="rev-sec-title"><span class="n">05</span>给明日计划的种子</div>
+          <span class="tag tag-green">已传递</span>
+        </div>
+        <div class="seed-grid">
+          <div class="seed">
+            <div class="seed-label">明日要事候选</div>
+            <div class="seed-val">专项验证：Notion AI 中文摘要缺口，Reddit 加 V2EX 双平台交叉搜证</div>
+          </div>
+          <div class="seed">
+            <div class="seed-label">三项任务</div>
+            <div class="seed-val">
+              1. 手册第 4 章（信号可信度加权）<br>
+              2. V2EX 加 Reddit 双源搜证<br>
+              3. 灵感源（补昨天未执行）
+            </div>
+          </div>
+          <div class="seed">
+            <div class="seed-label">时间预算 60 分钟</div>
+            <div class="budget-rows">
+              <div class="budget-row">
+                <div class="budget-k">深度源</div>
+                <div class="budget-bar"><div class="budget-fill" style="width: 33%; background: var(--purple);"></div></div>
+                <div class="budget-v">20</div>
+              </div>
+              <div class="budget-row">
+                <div class="budget-k">行业源</div>
+                <div class="budget-bar"><div class="budget-fill" style="width: 33%; background: var(--teal);"></div></div>
+                <div class="budget-v">20</div>
+              </div>
+              <div class="budget-row">
+                <div class="budget-k">灵感源</div>
+                <div class="budget-bar"><div class="budget-fill" style="width: 33%; background: var(--orange);"></div></div>
+                <div class="budget-v">20</div>
+              </div>
+            </div>
+          </div>
+          <div class="seed">
+            <div class="seed-label">风险与缓解</div>
+            <div class="seed-val" style="font-size: 12.5px;">
+              <span class="tag tag-orange">风险 1</span> 行业源再次超时 → 用硬计时器<br>
+              <span class="tag tag-orange">风险 2</span> Notion AI 可能已有竞品 → 先搜 ProductHunt
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mt-18">
+        <div class="panel-body">
+          <div style="font-size: 11.5px; color: var(--label-3); font-weight: 600; margin-bottom: 10px;">记录位置</div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="path">/root/atomic_habits/agents/share/review/out/2026-04-23_daily_review.md</span>
+            <span class="path">/root/atomic_habits/agents/share/review/out/2026-04-23_to_plan_seed.json</span>
+            <span class="path">/root/atomic_habits/agents/share/review/out/2026-04-23_habit_scorecard.md</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= 学习统筹 ========= -->
+    <section class="view" data-view="control">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">学习统筹</h1>
+          <div class="page-sub">闭环监督，3 次巡检，2 个风险，34 条需求信号</div>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn">导出周报</button>
+          <button class="btn btn-primary">触发巡检</button>
+        </div>
+      </div>
+
+      <!-- 闭环链路图 -->
+      <div class="flow">
+        <div class="flow-head">
+          <div>
+            <div class="flow-title">闭环健康链路</div>
+            <div class="flow-title-sub">2026-04-23 · 最近巡检 14:20</div>
+          </div>
+          <div class="flow-legend">
+            <span class="tag tag-green">3 正常</span>
+            <span class="tag tag-orange">1 警告</span>
+            <span class="tag tag-gray">2 等待</span>
+          </div>
+        </div>
+
+        <div class="flow-nodes">
+          <div class="flow-edge ok" style="left: 10%; width: 13.3%;"></div>
+          <div class="flow-edge ok" style="left: 26.6%; width: 13.3%;"></div>
+          <div class="flow-edge warn" style="left: 43.3%; width: 13.3%;"></div>
+          <div class="flow-edge wait" style="left: 60%; width: 13.3%;"></div>
+          <div class="flow-edge wait" style="left: 76.6%; width: 13.3%;"></div>
+
+          <div class="fn ok">
+            <div class="fn-c">✓</div>
+            <div class="fn-name">昨日复盘</div>
+            <div class="fn-time">昨 21:40</div>
+          </div>
+          <div class="fn ok">
+            <div class="fn-c">✓</div>
+            <div class="fn-name">今日计划</div>
+            <div class="fn-time">09:00</div>
+          </div>
+          <div class="fn warn">
+            <div class="fn-c">!</div>
+            <div class="fn-name">今日思考</div>
+            <div class="fn-time">13:25</div>
+          </div>
+          <div class="fn wait">
+            <div class="fn-c">•</div>
+            <div class="fn-name">今日输出</div>
+            <div class="fn-time">等待中</div>
+          </div>
+          <div class="fn wait">
+            <div class="fn-c">•</div>
+            <div class="fn-name">今日复盘</div>
+            <div class="fn-time">21:30</div>
+          </div>
+          <div class="fn wait">
+            <div class="fn-c">◇</div>
+            <div class="fn-name">明日种子</div>
+            <div class="fn-time">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="panel">
+          <div class="panel-head bordered">
+            <div>
+              <div class="panel-title">风险与异常</div>
+              <div class="panel-sub">按优先级排序，可直接派发动作</div>
+            </div>
+            <span class="tag tag-orange">2 个待处理</span>
+          </div>
+          <div class="panel-body">
+            <div class="risk p2">
+              <div class="risk-prio">P2</div>
+              <div>
+                <div class="risk-title">思考到输出的衔接偏题</div>
+                <div class="risk-desc">今天思考输出的"评论区信号密度"结论尚未落入写作队列，建议手动触发或确认偏差原因。</div>
+              </div>
+              <button class="btn btn-sm">处理 →</button>
+            </div>
+            <div class="risk p2">
+              <div class="risk-prio">P2</div>
+              <div>
+                <div class="risk-title">计划与实际产出对齐偏差（昨日）</div>
+                <div class="risk-desc">昨日计划完成度 0%（3/3 未执行），但实际产出完整《变富四阶段》。说明任务定义与真实工作脱钩，需修订计划模板。</div>
+              </div>
+              <button class="btn btn-sm">处理 →</button>
+            </div>
+            <div class="risk p3">
+              <div class="risk-prio">P3</div>
+              <div>
+                <div class="risk-title">灵感源已连续 2 天未执行</div>
+                <div class="risk-desc">21 日和 22 日均被跳过。建议把灵感源提前到首段，或降级为可选。</div>
+              </div>
+              <button class="btn btn-sm">处理 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head bordered">
+            <div>
+              <div class="panel-title">巡检日志</div>
+              <div class="panel-sub">今日 3 次</div>
+            </div>
+          </div>
+          <div class="panel-body flush">
+            <div class="audit-row">
+              <div class="audit-row-head">
+                <span class="tag tag-green">早巡 · 通过</span>
+                <span style="font-family: var(--mono); font-size: 11px; color: var(--label-3);">09:15</span>
+              </div>
+              <div class="audit-row-body">昨日复盘完整，今日计划已生成，时间连续。</div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-row-head">
+                <span class="tag tag-orange">午巡 · 部分通过</span>
+                <span style="font-family: var(--mono); font-size: 11px; color: var(--label-3);">14:20</span>
+              </div>
+              <div class="audit-row-body">思考输出已产出，但分析结论尚未被写作消费。</div>
+            </div>
+            <div class="audit-row wait">
+              <div class="audit-row-head">
+                <span class="tag tag-gray">晚巡 · 等待</span>
+                <span style="font-family: var(--mono); font-size: 11px; color: var(--label-3);">21:30</span>
+              </div>
+              <div class="audit-row-body">等待写作摘要与每日复盘的落盘检查。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 需求信号池 -->
+      <div class="panel mt-18">
+        <div class="panel-head bordered">
+          <div>
+            <div class="panel-title">需求信号池</div>
+            <div class="panel-sub">近 7 天累计 34 条信号</div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <span class="tag tag-red">P1 · 8</span>
+            <span class="tag tag-orange">P2 · 14</span>
+            <span class="tag tag-gray">P3 · 12</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="demand-filters">
+            <span class="filter-label">筛选</span>
+            <span class="chip on">全部</span>
+            <span class="chip">推特</span>
+            <span class="chip">Reddit</span>
+            <span class="chip">V2EX</span>
+            <span class="chip">小红书</span>
+            <span style="flex: 1;"></span>
+            <span class="chip on">仅 P1</span>
+            <span class="chip">已验证</span>
+          </div>
+
+          <table class="d-table">
+            <thead><tr>
+              <th style="width: 70px;">优先级</th>
+              <th style="width: 90px;">平台</th>
+              <th>痛点描述</th>
+              <th style="width: 30%;">证据</th>
+              <th style="width: 24%;">需求假设</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="tag tag-red">P1</span></td>
+                <td><span class="tag tag-teal">Reddit</span></td>
+                <td><b>Notion AI 中文摘要质量差</b>，用户尝试过多种前缀提示仍不满意</td>
+                <td><div class="quote">"I pay for Notion AI but honestly I'd switch to anything that handles Chinese properly"</div></td>
+                <td>独立中文摘要工具 · 商业调查型 · 愿意付费</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-red">P1</span></td>
+                <td><span class="tag tag-gray">V2EX</span></td>
+                <td><b>个人小站缺少数据面板</b>，不想引入 GA 又想看基本访问统计</td>
+                <td><div class="quote">"只想要一个简单的访问曲线，不想被 GA 收集那么多数据，现有方案不是太重就是太贵"</div></td>
+                <td>轻量隐私友好的分析工具 · 交易型</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-orange">P2</span></td>
+                <td><span class="tag tag-purple">推特</span></td>
+                <td><b>Claude Code 的 MCP 配置门槛高</b>，非开发者无法使用</td>
+                <td><div class="quote">"tried to set up Claude Code MCP twice, gave up — there should be a GUI"</div></td>
+                <td>MCP 可视化配置工具 · 信息/商业</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-orange">P2</span></td>
+                <td><span class="tag tag-pink" style="background: rgba(255, 45, 85, 0.1); color: var(--pink);">小红书</span></td>
+                <td><b>AI 辅助写公众号，排版是真正的痛点</b>，不是生成文字</td>
+                <td><div class="quote">"AI 写的字我自己能改，但排版工具一个都不好用，每次都想摔电脑"</div></td>
+                <td>AI 排版 · 非文字生成 · 商业调查型</td>
+              </tr>
+              <tr>
+                <td><span class="tag tag-gray">P3</span></td>
+                <td><span class="tag tag-teal">Reddit</span></td>
+                <td>Obsidian 同步收费过高，用户找替代方案</td>
+                <td><div class="quote">"$96/yr just for sync is wild, I just use git now"</div></td>
+                <td>低信号，替代方案已很多</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--sep);">
+            <span style="font-size: 12px; color: var(--label-3);">显示 5 / 34 条，点击行查看完整证据与来源链接</span>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-sm">转为卡片</button>
+              <button class="btn btn-sm">聚类分析</button>
+              <button class="btn btn-primary btn-sm">送入明日计划</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mt-18">
+        <div class="panel-body">
+          <div style="font-size: 11.5px; color: var(--label-3); font-weight: 600; margin-bottom: 10px;">记录位置</div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="path">/root/atomic_habits/agents/share/control/status/2026-04-23_status.md</span>
+            <span class="path">/root/atomic_habits/agents/share/control/audit/2026-04-23_audit.md</span>
+            <span class="path">/root/atomic_habits/agents/share/control/status/2026-04-23_demand_signals.md</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= 知识库 ========= -->
+    <section class="view" data-view="knowledge">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">知识库</h1>
+          <div class="page-sub">48 张卡片 · 6 份周度整合 · 2 分钟前完成索引</div>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn">全文检索</button>
+          <button class="btn btn-primary">新建卡片</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-body" style="text-align: center; padding: 80px 40px;">
+          <div style="font-family: var(--serif); font-size: 28px; font-weight: 700; color: var(--label-2); margin-bottom: 10px;">知识库</div>
+          <div style="font-size: 13px; color: var(--label-3);">按主题浏览 · 按周聚合 · 双向链接 · 下个版本上线</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= 系统配置 ========= -->
+    <section class="view" data-view="settings">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">系统配置</h1>
+          <div class="page-sub">智能体提示词，定时任务，路径映射</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head bordered"><div class="panel-title">智能体提示词</div></div>
+          <div class="panel-body" style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; align-items: center;"><span style="font-family: var(--serif); font-weight: 600;">学习统筹</span><span class="tag tag-gray">v2.1 · 2 天前</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; align-items: center;"><span style="font-family: var(--serif); font-weight: 600;">每日计划</span><span class="tag tag-green">v3.0 · 今天</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; align-items: center;"><span style="font-family: var(--serif); font-weight: 600;">每日思考</span><span class="tag tag-gray">v1.8 · 5 天前</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; align-items: center;"><span style="font-family: var(--serif); font-weight: 600;">每日输出</span><span class="tag tag-gray">v1.5 · 1 周前</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; align-items: center;"><span style="font-family: var(--serif); font-weight: 600;">每日复盘</span><span class="tag tag-gray">v2.0 · 3 天前</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head bordered"><div class="panel-title">定时任务</div></div>
+          <div class="panel-body" style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; align-items: center;"><span style="font-family: var(--serif); font-weight: 600;">每日计划推送</span><span style="font-family: var(--mono); font-size: 12px; color: var(--blue);">每天 08:00</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; align-items: center;"><span style="font-family: var(--serif); font-weight: 600;">中午巡检</span><span style="font-family: var(--mono); font-size: 12px; color: var(--blue);">每天 14:00</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; align-items: center;"><span style="font-family: var(--serif); font-weight: 600;">每日复盘</span><span style="font-family: var(--mono); font-size: 12px; color: var(--blue);">每天 21:30</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 12px 14px; background: var(--bg-soft); border-radius: 10px; align-items: center;"><span style="font-family: var(--serif); font-weight: 600;">周报生成</span><span style="font-family: var(--mono); font-size: 12px; color: var(--blue);">每周日 20:00</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- 抽屉 -->
+<div class="drawer-mask" id="mask"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-title" id="dTitle">4 月 20 日 周一</div>
+      <div class="drawer-sub">当日计划详情</div>
+    </div>
+    <button class="drawer-close" id="dClose">
+      <svg width="14" height="14" viewBox="0 0 14 14"><path class="i" d="M3 3l8 8M11 3l-8 8"/></svg>
+    </button>
+  </div>
+  <div id="dBody"></div>
+</div>
+
+<script>
+  // ============ 视图切换 ============
+  const viewNames = { dashboard: '总览', plan: '每日计划', think: '每日思考', write: '每日输出', review: '每日复盘', control: '学习统筹', knowledge: '知识库', settings: '系统配置' };
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.addEventListener('click', () => {
+      const v = n.dataset.view;
+      document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+      n.classList.add('active');
+      document.querySelectorAll('.view').forEach(x => x.classList.remove('on'));
+      const tgt = document.querySelector(`.view[data-view="${v}"]`);
+      if (tgt) tgt.classList.add('on');
+      document.getElementById('crumb').textContent = viewNames[v] || v;
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // ============ 日历渲染 ============
+  const calData = {
+    '01': { s: 'ok', t: '拆解第 1 章，意图分类入门', p: '5 / 5' },
+    '02': { s: 'ok', t: '建立 60 分钟极简节奏', p: '4 / 5' },
+    '03': { s: 'ok', t: '第一次 Reddit 痛点扫描', p: '3 / 3' },
+    '04': { s: 'ok', t: '独立开发者赛道分析框架', p: '4 / 4' },
+    '05': { s: 'miss', t: '计划缺失', p: '—' },
+    '06': { s: 'ok', t: 'V2EX 热门评论区分析', p: '3 / 3' },
+    '07': { s: 'ok', t: 'Notion AI 中文短板调研', p: '3 / 3' },
+    '08': { s: 'mid', t: '第 2 章，信号分层方法', p: '2 / 3' },
+    '09': { s: 'ok', t: '公众号首篇《独立开发者》', p: '3 / 3' },
+    '10': { s: 'ok', t: 'X 上 Builder 动态观察', p: '3 / 3' },
+    '11': { s: 'ok', t: '周更，一周 12 张卡片', p: '4 / 4' },
+    '12': { s: 'ok', t: 'Chrome 扩展需求空隙', p: '3 / 3' },
+    '13': { s: 'mid', t: '第 3 章精读第一遍', p: '2 / 3' },
+    '14': { s: 'ok', t: 'MCP 生态早期信号梳理', p: '3 / 3' },
+    '15': { s: 'ok', t: '赛道评估五问', p: '3 / 3' },
+    '16': { s: 'ok', t: '卡片回顾，二次引用', p: '3 / 3' },
+    '17': { s: 'ok', t: 'ProductHunt 周榜洞察', p: '3 / 3' },
+    '18': { s: 'ok', t: '周更，AI 工具站路径分叉', p: '4 / 4' },
+    '19': { s: 'ok', t: '休息日，保持习惯', p: '1 / 1' },
+    '20': { s: 'ok', t: '重读 1-3 章连贯性', p: '3 / 3' },
+    '21': { s: 'miss', t: '计划缺失（服务器迁移）', p: '—' },
+    '22': { s: 'mid', t: '《变富四阶段》公众号草稿', p: '0 / 3' },
+    '23': { s: 'today', t: '第 3 章需求挖掘实战', p: '2 / 3' },
+  };
+
+  function renderCal() {
+    const g = document.getElementById('calGrid');
+    if (!g) return;
+    const dows = ['周一','周二','周三','周四','周五','周六','周日'];
+    let h = '';
+    dows.forEach(d => h += `<div class="cal-dow">${d}</div>`);
+    for (let i = 0; i < 2; i++) h += `<div></div>`;  // 4 月 1 日是周三
+    for (let d = 1; d <= 30; d++) {
+      const k = String(d).padStart(2, '0');
+      const data = calData[k];
+      if (!data) {
+        h += `<div class="cal-cell future">
+          <div class="cal-cell-top"><span class="cal-day">${d}</span></div>
+        </div>`;
+        continue;
+      }
+      const cls = ['cal-cell'];
+      if (data.s === 'today') cls.push('today');
+      if (data.s === 'miss') cls.push('miss');
+      let dotCls = 'ok';
+      if (data.s === 'mid') dotCls = 'mid';
+      if (data.s === 'miss') dotCls = 'miss';
+      if (data.s === 'today') dotCls = 'mid';
+      h += `<div class="${cls.join(' ')}" data-day="${k}">
+        <div class="cal-cell-top">
+          <span class="cal-day">${d}</span>
+          <span class="cal-dot ${dotCls}"></span>
+        </div>
+        <div class="cal-text">${data.t}</div>
+        <div class="cal-foot">${data.s === 'miss' ? '未生成' : data.s === 'today' ? '进行中' : data.p}</div>
+      </div>`;
+    }
+    g.innerHTML = h;
+  }
+  renderCal();
+
+  // ============ 卡片 ============
+  const cards = [
+    { d: '04-23', q: '热帖正文和评论区，哪个藏着更有价值的需求信号？', a: '评论区第 2-3 条回复是 P1 信号密度最高的位置。', b: '正文是"想被看到"的表达，往往夸大或戏剧化；评论区是"真的被问题卡住"的人补充的上下文。', tags: [['需求挖掘','blue'],['方法论','purple']], v: false },
+    { d: '04-23', q: '原子习惯稳定后，为什么还会出现新的失控？', a: '习惯进入稳态后必须引入"停止信号"，否则会演变为隐性过载。', b: '"多做一点"看起来是勤奋，实则是对边界的试探，长期会吞噬第二日的专注预算。', tags: [['原子习惯','teal'],['自我管理','pink']], v: true },
+    { d: '04-22', q: '为什么有人努力一辈子也没富？', a: '变富是阶段问题：时间→系统→资产→认知，每一步换的是收入方式，不是努力程度。', b: '大多数人终身困在阶段 1，原因是没意识到"离开这个阶段"才是关键问题。', tags: [['财富模型','orange'],['思维框架','gray']], v: false },
+    { d: '04-22', q: '为什么拿到第一桶金的人，往往还是回到阶段 1？', a: '他们把"资产"当成了"高价消费品"。', b: '车、表、包都不是资产。真正的资产能产生持续现金流或增值。判断标准：它在你不工作时是否为你工作。', tags: [['财富模型','orange']], v: false },
+    { d: '04-21', q: '意图分类 I/N/C/T 在实战中怎么判断优先级？', a: '商业调查型和交易型是 P1 优先级，其他要看是否存在反复出现的痛点。', b: '关键是"愿不愿意付费或迁移"——这个信号比文字表达的强度更可靠。', tags: [['需求挖掘','blue']], v: false },
+    { d: '04-21', q: '为什么深度源一定要留 20 分钟而不是刷更多行业源？', a: '深度源是方法论底座，行业源是流量的变种，没底座看再多也只是噪音。', b: '每天 20 分钟深度源等于每季度读完 2-3 本核心书籍，长期看会形成不可替代的判断力。', tags: [['学习方法','indigo']], v: false },
+    { d: '04-20', q: '独立开发者怎么找赛道？', a: '不从"我想做什么"开始，而从"已经存在的重复抱怨"开始。', b: '一个赛道值不值得做，看同一抱怨是否在不同平台被独立提及 3 次以上。少于 3 次的都是噪音。', tags: [['独立开发','mint'],['赛道','orange']], v: false },
+    { d: '04-19', q: '原子习惯如何不靠自控力维持？', a: '必须把新习惯锚定在已有习惯的固定触发点上（到公司坐下等于打开手册）。', b: '意志力是有限资源。用场景触发替代心理判断，是原子习惯能跑过第 30 天的关键。', tags: [['原子习惯','teal'],['行为设计','purple']], v: false },
+    { d: '04-18', q: '每日卡片到周度内容之间如何复利？', a: '周更不是"把 7 张卡片串起来"，而是"找出 3 张卡片背后共同的那个更大问题"。', b: '卡片是原子化的观点，周更是结构化的提问。串联逻辑比内容本身更重要。', tags: [['写作方法','pink']], v: false }
+  ];
+
+  function renderCards() {
+    const g = document.getElementById('kcGrid');
+    if (!g) return;
+    g.innerHTML = cards.map(c => {
+      const tags = c.tags.map(t => `<span class="tag tag-${t[1]}">${t[0]}</span>`).join('');
+      return `<div class="kcard">
+        <div class="kcard-top">
+          <span class="kcard-date">${c.d}</span>
+          ${c.v ? '<span class="tag tag-red">待验证</span>' : '<span class="tag tag-green">已入库</span>'}
+        </div>
+        <div class="kcard-sec-label">问题</div>
+        <div class="kcard-q">${c.q}</div>
+        <div class="kcard-sec-label">结论</div>
+        <div class="kcard-a">${c.a}</div>
+        <div class="kcard-sec-label">证据</div>
+        <div class="kcard-body">${c.b}</div>
+        <div class="kcard-tags">${tags}</div>
+      </div>`;
+    }).join('');
+  }
+  renderCards();
+
+  // ============ 计划模式切换 ============
+  document.getElementById('planSeg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    b.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const m = b.dataset.mode;
+    document.querySelectorAll('[data-mode-target]').forEach(x => {
+      x.style.display = x.dataset.modeTarget === m ? '' : 'none';
+    });
+  });
+
+  // ============ 输出 Tab 切换 ============
+  document.getElementById('wTabs').addEventListener('click', e => {
+    const t = e.target.closest('.tab');
+    if (!t) return;
+    t.parentElement.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    t.classList.add('on');
+    const wrap = t.parentElement.parentElement;
+    wrap.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+    wrap.querySelector(`.pane[data-pane="${t.dataset.tab}"]`).classList.add('on');
+  });
+
+  // ============ 筛选芯片 ============
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.chip');
+    if (c) c.classList.toggle('on');
+  });
+
+  // ============ 路径复制 ============
+  document.addEventListener('click', e => {
+    const p = e.target.closest('.path');
+    if (p) {
+      navigator.clipboard?.writeText(p.textContent.trim());
+      const orig = p.textContent;
+      const origColor = p.style.color;
+      p.textContent = '已复制 ✓ ' + orig;
+      p.style.color = 'var(--green)';
+      setTimeout(() => { p.textContent = orig; p.style.color = origColor; }, 1200);
+    }
+  });
+
+  // ============ 圆环动画 ============
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.ring-val').forEach(el => {
+      const p = parseFloat(el.dataset.p || 0);
+      const r = 40;
+      const c = 2 * Math.PI * r;
+      el.style.strokeDasharray = c;
+      el.style.strokeDashoffset = c;
+      setTimeout(() => {
+        el.style.strokeDashoffset = c - (p / 100) * c;
+      }, 150);
+    });
+  });
+
+  // ============ 抽屉 ============
+  const mask = document.getElementById('mask');
+  const drawer = document.getElementById('drawer');
+  function closeDrawer() {
+    mask.classList.remove('on');
+    drawer.classList.remove('on');
+  }
+  document.getElementById('dClose').addEventListener('click', closeDrawer);
+  mask.addEventListener('click', closeDrawer);
+
+  document.addEventListener('click', e => {
+    const cell = e.target.closest('.cal-cell');
+    if (cell && !cell.classList.contains('future')) {
+      const day = cell.dataset.day;
+      if (!day) return;
+      const d = calData[day];
+      document.getElementById('dTitle').textContent = `4 月 ${parseInt(day)} 日`;
+
+      const statusLabel = d.s === 'ok' ? '已完成' : d.s === 'mid' ? '部分完成' : d.s === 'miss' ? '未生成' : '进行中';
+      const statusColor = d.s === 'ok' ? 'var(--green)' : d.s === 'mid' ? 'var(--orange)' : d.s === 'miss' ? 'var(--red)' : 'var(--blue)';
+      const heroBg = d.s === 'miss' ? 'var(--red-soft)' : d.s === 'today' ? 'var(--blue-soft)' : 'var(--green-soft)';
+
+      document.getElementById('dBody').innerHTML = `
+        <div style="padding: 18px; background: ${heroBg}; border-radius: var(--radius-lg); margin-bottom: 18px;">
+          <div style="font-size: 11.5px; color: ${statusColor}; font-weight: 600; margin-bottom: 8px;">今日要事</div>
+          <div style="font-family: var(--serif); font-size: 16px; font-weight: 600; line-height: 1.55; color: var(--label);">${d.t}</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;">
+          <div style="padding: 14px; background: var(--bg-soft); border-radius: var(--radius); text-align: center;">
+            <div style="font-size: 11px; color: var(--label-3); margin-bottom: 6px;">完成度</div>
+            <div style="font-family: var(--serif); font-size: 22px; font-weight: 700;">${d.p}</div>
+          </div>
+          <div style="padding: 14px; background: var(--bg-soft); border-radius: var(--radius); text-align: center;">
+            <div style="font-size: 11px; color: var(--label-3); margin-bottom: 6px;">状态</div>
+            <div style="font-family: var(--serif); font-size: 18px; font-weight: 700; color: ${statusColor};">${statusLabel}</div>
+          </div>
+        </div>
+
+        <div style="font-size: 11.5px; color: var(--label-3); font-weight: 600; margin-bottom: 10px;">当日产出清单</div>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px;">
+          <div style="padding: 12px 14px; background: var(--bg-soft); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--serif); font-size: 13px; font-weight: 500;">每日计划</span>
+            <span class="tag tag-blue">3.2 KB</span>
+          </div>
+          <div style="padding: 12px 14px; background: var(--bg-soft); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--serif); font-size: 13px; font-weight: 500;">思考分析</span>
+            <span class="tag tag-purple">5.8 KB</span>
+          </div>
+          <div style="padding: 12px 14px; background: var(--bg-soft); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--serif); font-size: 13px; font-weight: 500;">知识卡片</span>
+            <span class="tag tag-mint">2.1 KB</span>
+          </div>
+          <div style="padding: 12px 14px; background: var(--bg-soft); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--serif); font-size: 13px; font-weight: 500;">每日复盘</span>
+            <span class="tag ${d.s === 'ok' ? 'tag-green' : 'tag-gray'}">${d.s === 'ok' ? '4.2 KB' : '等待中'}</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-primary" style="flex: 1;">在终端打开</button>
+          <button class="btn">复制路径</button>
+        </div>
+      `;
+
+      mask.classList.add('on');
+      drawer.classList.add('on');
+    }
+  });
+</script>
+</body>
+</html>
